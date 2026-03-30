@@ -23,7 +23,7 @@ class bulk_tag_works(delegate.page):
         if not user or not user.is_member_of_any(ALLOWED_USERGROUPS):
             raise web.unauthorized()
 
-        i = web.input(work_ids='', tags_to_add='', tags_to_remove='')
+        i = web.input(work_ids='', tags_to_add='', tags_to_remove='', book_page_edit='')
 
         works = i.work_ids.split(',')
         tags_to_add = json.loads(i.tags_to_add or '{}')
@@ -39,11 +39,10 @@ class bulk_tag_works(delegate.page):
             w = web.ctx.site.get(f"/works/{work}")
 
             current_subjects = {
-                # XXX : Should an empty list be the default for these?
-                'subjects': uniq(w.get('subjects', '')),
-                'subject_people': uniq(w.get('subject_people', '')),
-                'subject_places': uniq(w.get('subject_places', '')),
-                'subject_times': uniq(w.get('subject_times', '')),
+                'subjects': uniq(w.get('subjects', [])),
+                'subject_people': uniq(w.get('subject_people', [])),
+                'subject_places': uniq(w.get('subject_places', [])),
+                'subject_times': uniq(w.get('subject_times', [])),
             }
             for subject_type, add_list in tags_to_add.items():
                 if add_list:
